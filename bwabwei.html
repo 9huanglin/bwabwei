@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闽南传神：在线掷圣杯（深色沉浸版）</title>
+    <style>
+        :root {
+            /* 修改：更深的朱砂红/老红木色 */
+            --wood-red: #720e0e; 
+            /* 修改：高光颜色也压暗，不再是亮粉红 */
+            --wood-highlight: #a52a2a;
+            /* 修改：陈旧的木头颜色，不再是新木头 */
+            --wood-flat: #c19a6b;
+            
+            --gold: #ffd700;
+            --bg-color: #5c0000; /* 背景也稍微压深一点，突出层次 */
+        }
+
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #222; /* 网页外部背景 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: var(--bg-color);
+            color: #fff;
+            width: 90%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            text-align: center;
+            border: 5px solid #b8860b;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #000;
+            font-family: "KaiTi", serif;
+            color: var(--gold);
+        }
+
+        /* 筊杯区域 */
+        .scene {
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            perspective: 600px;
+            margin: 20px 0;
+        }
+
+        .cup {
+            width: 80px;
+            height: 40px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.2s;
+        }
+
+        .cup-shape {
+            width: 100%;
+            height: 100%;
+            border-radius: 0 0 80px 80px;
+            position: absolute;
+            backface-visibility: hidden;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5); /* 阴影加重 */
+        }
+
+        /* 阴面（凸面/红色）- 正面 */
+        /* 修改：使用了更深的渐变色，模拟老漆器的质感 */
+        .front {
+            background-color: var(--wood-red);
+            border: 2px solid #4a0505; /* 边框更深 */
+            transform: rotateX(0deg);
+            /* 模拟凸起的高光，范围缩小，颜色变暗 */
+            background: radial-gradient(circle at 50% 30%, var(--wood-highlight), var(--wood-red));
+        }
+
+        /* 阳面（平面/木色）- 背面 */
+        /* 修改：使用了更深的木纹 */
+        .back {
+            background-color: var(--wood-flat);
+            border: 2px solid #8b4513;
+            border-radius: 80px 80px 0 0;
+            transform: rotateX(180deg);
+            /* 模拟深色木纹 */
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(0,0,0,0.1) 5px, rgba(0,0,0,0.1) 10px);
+        }
+
+        /* 投掷动画关键帧 - 保持不变 */
+        @keyframes toss-anim {
+            0% { transform: translateY(0) rotateX(0) rotateZ(0); }
+            20% { transform: translateY(-150px) rotateX(360deg) rotateZ(90deg); }
+            50% { transform: translateY(-50px) rotateX(1080deg) rotateZ(180deg); }
+            80% { transform: translateY(0) rotateX(1440deg) rotateZ(0); }
+            90% { transform: translateY(-10px) rotateX(1440deg); }
+            100% { transform: translateY(0); }
+        }
+
+        .tossing .cup {
+            animation: toss-anim 1s ease-in-out forwards;
+        }
+
+        /* 结果状态类 - 保持不变 */
+        .show-yin { transform: rotateX(0deg) rotateZ(15deg); } 
+        .show-yang { transform: rotateX(180deg) rotateZ(-15deg); }
+
+        #cup1.show-yin { transform: rotateX(0deg) rotateZ(10deg); }
+        #cup1.show-yang { transform: rotateX(180deg) rotateZ(-10deg); }
+        #cup2.show-yin { transform: rotateX(0deg) rotateZ(-20deg); }
+        #cup2.show-yang { transform: rotateX(180deg) rotateZ(20deg); }
+
+        /* 输入与按钮样式 */
+        input[type="text"] {
+            width: 70%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            text-align: center;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #d4af37, #b8860b); /* 金色稍微暗一点，更有质感 */
+            color: #3e0000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #8b6508;
+            transition: all 0.1s;
+            margin: 5px;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #8b6508;
+        }
+        .btn:disabled {
+            background: #777;
+            color: #aaa;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .btn-reset {
+            background: transparent;
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            box-shadow: none;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            text-shadow: none;
+        }
+
+        .result-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .info-panel {
+            background: rgba(0,0,0,0.3); /* 更深的背景面板 */
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .counter {
+            color: #ffd700;
+            font-size: 0.9rem;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏯 闽南问筊 🏯</h1>
+    
+    <!-- 输入阶段 -->
+    <div id="setupPhase">
+        <p style="color: #e0e0e0;">请默念姓名、生辰、住址，并输入所求之事：</p>
+        <input type="text" id="questionInput" placeholder="例如：今年运势如何？">
+        <br>
+        <button class="btn" onclick="startSession()">🔥 禀报神明</button>
+    </div>
+
+    <!-- 掷杯阶段 -->
+    <div id="tossPhase" class="hidden">
+        <h3 style="color:#ffd700; margin-top:0; text-shadow: 1px 1px 2px black;">所问：<span id="displayQuestion"></span></h3>
+        
+        <div class="scene" id="cupScene">
+            <!-- 左筊杯 -->
+            <div class="cup-wrapper" id="wrap1">
+                <div class="cup" id="cup1">
+                    <div class="cup-shape front"></div> <!-- 深红漆面 -->
+                    <div class="cup-shape back"></div>  <!-- 陈旧木面 -->
+                </div>
+            </div>
+            <!-- 右筊杯 -->
+            <div class="cup-wrapper" id="wrap2">
+                <div class="cup" id="cup2">
+                    <div class="cup-shape front"></div>
+                    <div class="cup-shape back"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-text" id="resultText">准备掷杯</div>
+        <div id="resultDesc" style="color: #ddd; font-size: 0.95rem; margin-bottom: 20px; min-height: 1.2em;"></div>
+
+        <button class="btn" id="actionBtn" onclick="toss()">🙌 掷 杯 (Bwa Bwei)</button>
+        
+        <div class="info-panel">
+            <div class="counter">此问题已掷次数：<span id="countValue">0</span></div>
+            <div style="margin-top:10px;">
+                <button class="btn btn-reset" onclick="resetAll()">🔄 换个问题</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let count = 0;
+    let isTossing = false;
+
+    function startSession() {
+        const input = document.getElementById('questionInput').value;
+        if (!input.trim()) {
+            alert("请先输入您要请示的事情，以示诚心。");
+            return;
+        }
+        document.getElementById('displayQuestion').innerText = input;
+        document.getElementById('setupPhase').classList.add('hidden');
+        document.getElementById('tossPhase').classList.remove('hidden');
+    }
+
+    function toss() {
+        if (isTossing) return; 
+        isTossing = true;
+        
+        const btn = document.getElementById('actionBtn');
+        const text = document.getElementById('resultText');
+        const desc = document.getElementById('resultDesc');
+        const wrap1 = document.getElementById('wrap1');
+        const wrap2 = document.getElementById('wrap2');
+        const cup1 = document.getElementById('cup1');
+        const cup2 = document.getElementById('cup2');
+
+        btn.disabled = true;
+        text.innerText = "🤞 祈愿中...";
+        desc.innerText = "";
+        
+        // 视觉重置
+        cup1.className = "cup";
+        cup2.className = "cup";
+
+        // 强制重绘
+        void cup1.offsetWidth; 
+
+        // 启动动画
+        wrap1.classList.add('tossing');
+        wrap2.classList.add('tossing');
+
+        // 计算结果 (0=阴/凸, 1=阳/平)
+        const res1 = Math.random() < 0.5 ? 0 : 1; 
+        const res2 = Math.random() < 0.5 ? 0 : 1;
+
+        setTimeout(() => {
+            wrap1.classList.remove('tossing');
+            wrap2.classList.remove('tossing');
+
+            // 应用结果角度
+            cup1.classList.add(res1 === 0 ? 'show-yin' : 'show-yang');
+            cup2.classList.add(res2 === 0 ? 'show-yin' : 'show-yang');
+
+            // 分析结果
+            analyze(res1, res2);
+
+            count++;
+            document.getElementById('countValue').innerText = count;
+            btn.disabled = false;
+            isTossing = false;
+
+        }, 1000);
+    }
+
+    function analyze(r1, r2) {
+        const text = document.getElementById('resultText');
+        const desc = document.getElementById('resultDesc');
+        const sum = r1 + r2;
+
+        if (sum === 1) {
+            // 一正一反
+            text.innerHTML = "✨ <span style='color:#ffeb3b'>圣杯</span> (Seng Buei)";
+            desc.innerText = "神明应允，此事大吉！";
+        } else if (sum === 2) {
+            // 两平
+            text.innerHTML = "😂 <span style='color:#eecfa1'>笑杯</span> (Tshio Buei)";
+            desc.innerText = "神明发笑，心意未定或陈述不清，请重新说明。";
+        } else {
+            // 两凸
+            text.innerHTML = "🌑 <span style='color:#aaa'>无筊</span> (Bo Buei)";
+            desc.innerText = "神明不允，或时机未到，请勿强求。";
+        }
+    }
+
+    function resetAll() {
+        count = 0;
+        document.getElementById('countValue').innerText = 0;
+        document.getElementById('questionInput').value = "";
+        document.getElementById('tossPhase').classList.add('hidden');
+        document.getElementById('setupPhase').classList.remove('hidden');
+        document.getElementById('cup1').className = "cup";
+        document.getElementById('cup2').className = "cup";
+        document.getElementById('resultText').innerText = "准备掷杯";
+        document.getElementById('resultDesc').innerText = "";
+    }
+</script>
+
+</body>
+</html>
